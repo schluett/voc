@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>English Animal Quest</title>
+<style>
+:root{
+  --ink:#24324a;--muted:#718097;--purple:#6f67e8;--purple2:#8c86ff;
+  --green:#34a46f;--red:#db5861;--line:#e4e8f0;--panel:#f8f9fc;
+  --shadow:0 22px 60px rgba(50,65,95,.15);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;font-family:ui-rounded,"Segoe UI",system-ui,sans-serif;color:var(--ink);
+  background:
+    radial-gradient(circle at 10% 12%,#dff5ff 0 10%,transparent 27%),
+    radial-gradient(circle at 90% 12%,#ffe6e1 0 10%,transparent 28%),
+    radial-gradient(circle at 84% 85%,#e8f8df 0 9%,transparent 25%),
+    linear-gradient(135deg,#f8fbff,#fff9f1);
+}
+.wrap{width:min(1040px,94vw);margin:auto;padding:28px 0 55px}
+.header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.logo{display:flex;align-items:center;gap:11px;font-weight:950;font-size:clamp(22px,3vw,31px)}
+.logoMark{display:grid;place-items:center;width:50px;height:50px;border-radius:17px;background:linear-gradient(145deg,var(--purple),var(--purple2));color:#fff}
+.storage{font-size:13px;font-weight:850;color:var(--muted);text-align:right}
+.card{background:#fffffff2;border:1px solid #fff;border-radius:30px;padding:clamp(22px,4vw,42px);box-shadow:var(--shadow)}
+.screen{display:none}.screen.active{display:block}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 12px}
+h2{font-size:clamp(26px,4vw,36px);margin:0 0 12px}
+p{font-size:17px;line-height:1.55;color:var(--muted)}
+label.legend{display:block;font-size:14px;font-weight:950;letter-spacing:.4px;margin:18px 0 9px}
+input[type=text],textarea{
+  width:100%;padding:14px 16px;font:inherit;font-size:17px;border:2px solid var(--line);
+  border-radius:16px;outline:none;background:#fff
+}
+textarea{min-height:380px;resize:vertical;line-height:1.5;font-size:19px}
+.btn{border:0;border-radius:16px;padding:13px 18px;font:inherit;font-weight:950;font-size:16px;cursor:pointer}
+.primary{background:linear-gradient(135deg,var(--purple),#8179f1);color:#fff}
+.secondary{background:#f1f3f7;color:var(--ink)}
+.setupGrid{display:grid;grid-template-columns:.68fr 1.32fr;gap:28px}
+.animals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.choice{position:relative}.choice input{position:absolute;opacity:0;pointer-events:none}
+.animalCard,.modeCard{
+  display:flex;align-items:center;justify-content:center;gap:8px;border:2px solid #e8ebf2;border-radius:17px;background:#fff;cursor:pointer;font-weight:900
+}
+.animalCard{min-height:106px;flex-direction:column}.animalEmoji{font-size:42px}
+.modeCard{padding:14px}
+.choice input:checked + .animalCard,.choice input:checked + .modeCard{border-color:var(--purple);background:#f2f0ff}
+.units{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.unitBtn{border:2px solid #e7eaf1;background:#fff;border-radius:15px;padding:14px 8px;font-weight:900;cursor:pointer}
+.unitBtn.active{border-color:var(--purple);background:#f0efff;color:#544bd4}
+.panel{background:var(--panel);border-radius:20px;padding:18px}
+.formatHint{font-size:13px;color:#7d899c;background:#fff;border:1px solid #e7eaf1;border-radius:14px;padding:12px;margin-top:10px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.counterWrap{display:flex;gap:10px;flex-wrap:wrap}
+.counter{background:#fff;border:1px solid #e7eaf1;border-radius:999px;padding:10px 15px;font-weight:900}
+.progress{height:12px;background:#edf0f5;border-radius:999px;overflow:hidden;margin:18px 0 24px}
+.bar{height:100%;background:linear-gradient(90deg,#7068e8,#54c2e8);width:0}
+.promptArea{min-height:250px;display:grid;place-items:center;text-align:center}
+.promptText{font-size:clamp(29px,5vw,46px);font-weight:950;line-height:1.18;max-width:820px}
+.speakBtn{margin-top:18px;border:0;border-radius:999px;background:#f0efff;color:#544bd4;padding:10px 14px;font:inherit;font-weight:900;cursor:pointer}
+.answerRow{display:grid;grid-template-columns:1fr auto auto;gap:10px}
+.answerInputWrong{border-color:var(--red)!important;box-shadow:0 0 0 3px rgba(219,88,97,.12)}
+.answerInputRight{border-color:var(--green)!important;box-shadow:0 0 0 3px rgba(52,164,111,.12)}
+.confirmHint{margin-top:10px;font-size:17px;font-weight:950;color:#5d56cc;min-height:26px}
+.feedback{height:31px;margin-top:11px;font-size:17px;font-weight:900}.good{color:var(--green)}.bad{color:var(--red)}
+.overlay{position:fixed;inset:0;background:rgba(244,248,255,.78);backdrop-filter:blur(6px);z-index:20;display:none;place-items:center;padding:22px}
+.overlay.show{display:grid}
+.resultBox{text-align:center;background:#fff;border-radius:28px;padding:28px;width:min(580px,92vw);box-shadow:0 26px 80px rgba(45,55,90,.2)}
+.resultAnimal{font-size:98px;display:block}.resultTitle{font-size:28px;font-weight:950;margin:6px 0}
+.correctWord{font-size:clamp(24px,4.6vw,38px);font-weight:950;color:#463fbd;margin:12px 0 4px}
+.board{width:100%;border-collapse:separate;border-spacing:0 8px}
+.board td{background:#f7f8fc;padding:12px 14px}.board td:first-child{border-radius:13px 0 0 13px}.board td:last-child{border-radius:0 13px 13px 0;text-align:right;font-weight:950}
+.board tr[data-player-key]{cursor:pointer}.board tr.selected td{background:#ece9ff;box-shadow:inset 0 0 0 1px #8b84ff}.leaderboardPanel{margin-top:24px;padding-top:18px;border-top:1px solid #e6e9f0}
+.playerCell{display:flex;align-items:center;gap:9px;font-weight:850}.smallAnimal{font-size:26px}
+.endSummary{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:20px 0}
+.stat{background:#f6f7fb;border-radius:18px;padding:14px;text-align:center}.stat b{display:block;font-size:29px}
+@media(max-width:760px){
+  .setupGrid{grid-template-columns:1fr}
+  .answerRow{grid-template-columns:1fr}
+  .endSummary{grid-template-columns:1fr}
+  .header{align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="overlay" id="resultOverlay">
+  <div class="resultBox">
+    <span class="resultAnimal" id="resultAnimal">🐶</span>
+    <div class="resultTitle" id="resultTitle">Super!</div>
+    <div id="resultLead" style="color:#738097;font-weight:800"></div>
+    <div class="correctWord" id="correctWord"></div>
+    <div style="font-size:14px;color:#8793a7">Weiter in <span id="countdown">3</span> …</div>
+  </div>
+</div>
+
+<div class="overlay" id="boardOverlay">
+  <div class="resultBox" style="text-align:left;width:min(660px,94vw)">
+    <div class="resultTitle">Bestenliste als Text</div>
+    <p style="margin:6px 0 12px;font-size:15px">
+      <b>Sichern:</b> Text kopieren und z. B. in <b>bestenliste.txt</b> einfügen.<br>
+      <b>Übertragen / wiederherstellen:</b> Gesicherten Text hier einfügen und „Eingefügte Liste übernehmen“ klicken.
+    </p>
+    <textarea id="boardText" spellcheck="false" style="min-height:260px;font-size:16px"></textarea>
+    <div class="feedback" id="boardMsg"></div>
+    <div class="actions" style="margin-top:6px">
+      <button class="btn primary" id="boardCopyBtn">📋 Kopieren</button>
+      <button class="btn secondary" id="boardApplyBtn">Eingefügte Liste übernehmen</button>
+      <button class="btn secondary" id="boardCloseBtn">Schließen</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="header">
+    <div class="logo"><div class="logoMark">A</div> English Animal Quest</div>
+    <div class="storage" id="storageStatus">Speicherung im Browser</div>
+  </header>
+
+  <main class="card">
+    <section id="startScreen" class="screen active">
+      <h1>Unit auswählen und loslernen.</h1>
+      <p>Vokabeln per Copy &amp; Paste in eine Unit einfügen, speichern und losspielen. Zulässige englische Alternativen werden in derselben Zeile mit <b>=</b> getrennt.</p>
+
+      <div class="setupGrid">
+        <div>
+          <label class="legend">Tier auswählen</label>
+          <div class="animals">
+            <label class="choice"><input type="radio" name="animal" value="dog" checked><span class="animalCard"><span class="animalEmoji">🐶</span>Hund</span></label>
+            <label class="choice"><input type="radio" name="animal" value="mouse"><span class="animalCard"><span class="animalEmoji">🐭</span>Maus</span></label>
+            <label class="choice"><input type="radio" name="animal" value="turtle"><span class="animalCard"><span class="animalEmoji">🐢</span>Schildkröte</span></label>
+          </div>
+
+          <label class="legend" for="nameInput">Name</label>
+          <input type="text" id="nameInput" maxlength="20" placeholder="Dein Name">
+
+          <label class="legend">Reihenfolge</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <label class="choice"><input type="radio" name="mode" value="fixed" checked><span class="modeCard">📚 Fest</span></label>
+            <label class="choice"><input type="radio" name="mode" value="random"><span class="modeCard">🎲 Zufall</span></label>
+          </div>
+
+          <div class="actions">
+            <button class="btn secondary" id="exportLeaderboardBtn">📋 Bestenliste als Text</button>
+          </div>
+          <div class="formatHint">
+            Bestenliste und Units werden <b>in diesem Browser</b> gespeichert (jedes Gerät hat seine eigene Liste). Über „Bestenliste als Text“ kann sie kopiert und auf einem anderen Gerät wieder eingefügt werden.
+          </div>
+        </div>
+
+        <div class="panel">
+          <label class="legend" style="margin-top:0">Unit auswählen</label>
+          <div class="units" id="units"></div>
+
+          <label class="legend" for="unitWords">Lernwörter für <span id="unitLabel">Unit 1</span></label>
+          <textarea id="unitWords" spellcheck="false" placeholder="Vokabelliste hier einfügen (Strg+V), z. B.&#10;pet | Haustier&#10;to make = make | machen, erstellen"></textarea>
+
+          <div class="formatHint">
+            Format: <b>Englisch = Alternative = weitere Alternative | Deutsch</b><br>
+            Beispiel: <code>What's your favourite book. = What is your favourite book. | Was ist dein Lieblingsbuch.</code>
+          </div>
+
+          <div class="actions">
+            <button class="btn secondary" id="saveUnitBtn">Unit speichern</button>
+            <button class="btn primary" id="startBtn">Diese Unit spielen</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="leaderboardPanel">
+        <h2 style="font-size:26px">Bestenliste</h2>
+        <table class="board"><tbody id="startLeaderboard"></tbody></table>
+        <div class="actions">
+          <button class="btn primary" id="continueStartBtn" disabled>Mit diesem Spieler weiterspielen</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="screen">
+      <div class="topline">
+        <div><strong id="gameUnitLabel">Unit 1</strong></div>
+        <div class="counterWrap">
+          <div class="counter">Versuche: <span id="attemptCount">0</span></div>
+          <div class="counter">Richtig: <span id="correctCount">0</span></div>
+        </div>
+      </div>
+
+      <div class="progress"><div class="bar" id="progressBar"></div></div>
+
+      <div class="promptArea">
+        <div>
+          <div class="promptText" id="promptText"></div>
+          <button class="speakBtn" id="speakBtn">🔊 Noch einmal vorlesen</button>
+        </div>
+      </div>
+
+      <div class="answerRow">
+        <input type="text" id="answerInput" autocomplete="off" spellcheck="false" placeholder="Englisch eingeben …">
+        <button class="btn primary" id="checkBtn">Prüfen</button>
+        <button class="btn secondary" id="dontKnowBtn" type="button" tabindex="-1">I don't know</button>
+      </div>
+      <div class="confirmHint" id="confirmHint"></div>
+      <div class="feedback" id="feedback"></div>
+
+      <div class="actions">
+        <button class="btn secondary" id="endGameBtn">Spiel beenden</button>
+      </div>
+    </section>
+
+    <section id="endScreen" class="screen">
+      <h2>Runde beendet</h2>
+      <p id="endText"></p>
+
+      <div class="endSummary">
+        <div class="stat">Versuche<b id="finalAttempts">0</b></div>
+        <div class="stat">Richtig<b id="finalCorrect">0</b></div>
+      </div>
+
+      <h2 style="font-size:26px">Bestenliste</h2>
+      <table class="board"><tbody id="endLeaderboard"></tbody></table>
+
+      <div class="actions">
+        <button class="btn primary" id="againBtn">Unit noch einmal</button>
+        <button class="btn secondary" id="backBtn">Zur Unit-Auswahl</button>
+        <button class="btn primary" id="continueEndBtn" disabled>Mit diesem Spieler weiterspielen</button>
+        <button class="btn secondary" id="exportLeaderboardBtn2">📋 Bestenliste als Text</button>
+        <button class="btn secondary" id="resetBoardBtn">Bestenliste zurücksetzen</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const ANIMALS={
+  dog:{emoji:"🐶",good:["Wuff! Super!","Klasse gemacht!"],bad:["Fast geschafft!","Weiter geht's!"]},
+  mouse:{emoji:"🐭",good:["Pieps! Großartig!","Juhu! Richtig!"],bad:["Fast! Weiter!","Du schaffst das!"]},
+  turtle:{emoji:"🐢",good:["Fantastisch!","Sehr gut!"],bad:["Ganz ruhig – weiter!","Beim nächsten Mal!"]}
+};
+
+// Startstand der Bestenliste (wird nur übernommen, solange in diesem Browser noch keine Liste existiert)
+const SEED_LEADERBOARD=`1. 🐢 T.2 | 170
+2. 🐢 T.3 | 169
+3. 🐢 Tommi | 105
+4. 🐢 1122 | 91
+5. 🐢 T.1 | 87
+6. 🐢 hfgukzrnfdsruiaeruia | 83
+7. 🐢 T.4 | 82
+8. 🐢 T.5 | 76
+9. 🐢 miriam | 62
+10. 🐢 1 | 60
+11. 🐭 apap | 47
+12. 🐶 Papa | 43
+13. 🐢 T1.T2.T3. | 21
+14. 🐶 wau | 3`;
+
+const SCORE_KEY="animalQuestScores";
+const UNIT_COUNT=3;
+
+let selectedUnit=1, player="", animal="dog", mode="fixed", deck=[], currentIndex=0;
+let correctCount=0, attemptCount=0, locked=false, overlayCanSkip=false, overlayTimer=null, germanVoice=null;
+let confirmPending=false, hadWrongAttempt=false;
+let selectedPlayerKey=null;
+
+function show(id){["startScreen","gameScreen","endScreen"].forEach(x=>$(x).classList.toggle("active",x===id))}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function keyName(s){return s.trim().toLocaleLowerCase("de-DE")}
+function unitKey(n){return "animalQuestUnitV8_"+n}
+function loadUnit(n){return localStorage.getItem(unitKey(n))||""}
+function saveUnit(n,text){localStorage.setItem(unitKey(n),text)}
+
+function parseUnit(text){
+  return text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).map(line=>{
+    const pipe=line.lastIndexOf("|");
+    if(pipe<0)return null;
+    const left=line.slice(0,pipe).trim(),de=line.slice(pipe+1).trim();
+    const answers=left.split("=").map(x=>x.trim()).filter(Boolean);
+    if(!answers.length||!de)return null;
+    return {en:answers[0],answers,de}
+  }).filter(Boolean)
+}
+
+function normalize(s){
+  return s.normalize("NFC")
+    // alle Apostroph-Varianten (auch ´ von der deutschen Tastatur) -> '
+    .replace(/[’‘`´ʼ′]/g,"'")
+    .replace(/[“”„]/g,'"')
+    // Kommas werden nicht bewertet ("Sorry, I'm late." = "Sorry I'm late.")
+    .replace(/,/g," ")
+    .replace(/\s+/g," ")
+    .replace(/\s+([?.!])/g,"$1")
+    .trim()
+}
+
+function accepted(item,typed){
+  const n=normalize(typed);
+  const germanEnd=(item.de.trim().match(/[.?!]$/)||[""])[0];
+  // Groß-/Kleinschreibung und Satzzeichen am Ende werden exakt geprüft.
+  // Maßgeblich ist das Satzzeichen der englischen Lösung ("Let's watch a film!" -> "!").
+  // Hat die englische Lösung keins, gilt das der deutschen Vorgabe.
+  return item.answers.some(a=>{
+    let expected=normalize(a);
+    if(!/[.?!]$/.test(expected)) expected+=germanEnd;
+    if(expected===n) return true;
+    // Deutsche Vorgabe ohne Satzzeichen ("Du bist zu spät") -> Punkt am Ende darf fehlen.
+    return !germanEnd && expected.replace(/[.?!]$/,"")===n;
+  });
+}
+
+/* ---------- Bestenliste (localStorage) ---------- */
+// Liest Text im Format "1. 🐢 Name | 170" und liefert {key:{name,animal,score}}
+function parseLeaderboardText(text){
+  const emojiToAnimal={};
+  for(const [k,v] of Object.entries(ANIMALS)) emojiToAnimal[v.emoji]=k;
+  const out={};
+  for(const raw of text.split(/\r?\n/)){
+    const line=raw.trim();
+    if(!line)continue;
+    const pipe=line.lastIndexOf("|");
+    if(pipe<0)continue;
+    const score=parseInt(line.slice(pipe+1).trim(),10);
+    if(!Number.isFinite(score))continue;
+    let left=line.slice(0,pipe).trim().replace(/^\d+\.\s*/,"");
+    let an="dog";
+    for(const [emo,k] of Object.entries(emojiToAnimal)){
+      if(left.startsWith(emo)){an=k;left=left.slice(emo.length).trim();break}
+    }
+    left=left.replace(/^🐾\s*/,"");
+    if(!left)continue;
+    const k=keyName(left);
+    if(!out[k]||out[k].score<score) out[k]={name:left,animal:an,score};
+  }
+  return out;
+}
+function loadScores(){
+  const raw=localStorage.getItem(SCORE_KEY);
+  if(raw===null){
+    const seeded=parseLeaderboardText(SEED_LEADERBOARD);
+    saveScores(seeded);
+    return seeded;
+  }
+  try{return JSON.parse(raw)||{}}catch{return {}}
+}
+function saveScores(x){localStorage.setItem(SCORE_KEY,JSON.stringify(x))}
+function addScore(points){
+  const s=loadScores(),k=keyName(player),old=s[k]||{name:player,animal,score:0};
+  s[k]={name:player,animal,score:Number(old.score||0)+Number(points||0)};
+  saveScores(s);
+  renderBoard()
+}
+function sortedScores(){
+  return Object.values(loadScores()).sort((a,b)=>Number(b.score)-Number(a.score)||a.name.localeCompare(b.name,"de"));
+}
+function leaderboardText(){
+  return sortedScores()
+    .map((r,i)=>`${i+1}. ${ANIMALS[r.animal]?.emoji||"🐾"} ${r.name} | ${Number(r.score)||0}`)
+    .join("\n")
+}
+
+/* ---------- Bestenliste als Text (Copy & Paste) ---------- */
+function boardMsg(text,ok){$("boardMsg").textContent=text;$("boardMsg").className="feedback "+(ok?"good":"bad")}
+function openBoardDialog(){
+  $("boardText").value=leaderboardText();
+  boardMsg("",true);
+  $("boardOverlay").classList.add("show");
+  setTimeout(()=>{$("boardText").focus();$("boardText").select()},50);
+}
+function closeBoardDialog(){$("boardOverlay").classList.remove("show")}
+async function copyBoardText(){
+  const t=$("boardText").value;
+  try{
+    await navigator.clipboard.writeText(t);
+    boardMsg("✓ In die Zwischenablage kopiert.",true);
+  }catch{
+    $("boardText").focus();$("boardText").select();
+    const ok=document.execCommand&&document.execCommand("copy");
+    boardMsg(ok?"✓ In die Zwischenablage kopiert.":"Bitte den markierten Text mit Strg+C kopieren.",!!ok);
+  }
+}
+function applyBoardText(){
+  const parsed=parseLeaderboardText($("boardText").value);
+  const n=Object.keys(parsed).length;
+  if(!n){boardMsg("Keine gültigen Zeilen gefunden (Format: 1. 🐢 Name | 170).",false);return}
+  const code=prompt("Admin-Code eingeben:");
+  if(code===null)return;
+  if(code.trim()!=="4321"){boardMsg("Falscher Code.",false);return}
+  if(!confirm(`Die aktuelle Bestenliste durch die eingefügte Liste (${n} Spieler) ersetzen?`))return;
+  saveScores(parsed);
+  selectedPlayerKey=null;
+  renderBoard();
+  $("boardText").value=leaderboardText();
+  boardMsg(`✓ Bestenliste übernommen (${n} Spieler).`,true);
+}
+
+function renderUnits(){
+  $("units").innerHTML="";
+  for(let i=1;i<=UNIT_COUNT;i++){
+    const b=document.createElement("button");
+    b.type="button";b.className="unitBtn"+(i===selectedUnit?" active":"");b.textContent="Unit "+i;
+    b.addEventListener("click",()=>{
+      saveUnit(selectedUnit,$("unitWords").value);
+      selectedUnit=i;renderUnits();$("unitLabel").textContent="Unit "+i;$("unitWords").value=loadUnit(i)
+    });
+    $("units").appendChild(b)
+  }
+}
+
+function chooseGermanVoice(){
+  if(!("speechSynthesis" in window))return null;
+  const de=speechSynthesis.getVoices().filter(v=>/^de(?:-|_)/i.test(v.lang||""));
+  const score=v=>{
+    const n=(v.name||"").toLowerCase();let s=0;
+    if(/^de-de$/i.test(v.lang||""))s+=20;
+    if(n.includes("microsoft"))s+=25;
+    if(n.includes("natural"))s+=50;
+    if(n.includes("online"))s+=35;
+    if(n.includes("katja"))s+=60;
+    if(n.includes("conrad"))s+=30;
+    return s
+  };
+  de.sort((a,b)=>score(b)-score(a));
+  germanVoice=de[0]||null;
+  return germanVoice
+}
+function speakGerman(text){
+  if(!("speechSynthesis" in window))return;
+  speechSynthesis.cancel();
+  const spoken=text.replace(/\s*\/\s*/g," oder ").replace(/\s+/g," ").trim();
+  const u=new SpeechSynthesisUtterance(spoken);
+  u.lang="de-DE";u.rate=.9;u.pitch=1;u.volume=1;
+  const v=germanVoice||chooseGermanVoice();if(v)u.voice=v;
+  setTimeout(()=>speechSynthesis.speak(u),80)
+}
+
+function startGame(){
+  const name=$("nameInput").value.trim();
+  if(!name){alert("Bitte zuerst einen Namen eingeben.");return}
+  saveUnit(selectedUnit,$("unitWords").value);
+  const words=parseUnit($("unitWords").value);
+  if(!words.length){alert("Für diese Unit sind noch keine gültigen Lernwörter eingetragen.\nBitte die Vokabelliste in das Textfeld einfügen (Format: Englisch | Deutsch).");return}
+  player=name;
+  animal=document.querySelector('input[name="animal"]:checked').value;
+  mode=document.querySelector('input[name="mode"]:checked').value;
+  deck=mode==="random"?shuffle(words):[...words];
+  currentIndex=0;correctCount=0;attemptCount=0;
+  $("gameUnitLabel").textContent="Unit "+selectedUnit;
+  show("gameScreen");renderTask()
+}
+function renderTask(){
+  locked=false;
+  confirmPending=false;
+  hadWrongAttempt=false;
+  const item=deck[currentIndex];
+  $("promptText").textContent=item.de;
+  $("confirmHint").textContent="";
+  $("answerInput").classList.remove("answerInputWrong","answerInputRight");
+  $("attemptCount").textContent=attemptCount;
+  $("correctCount").textContent=correctCount;
+  $("progressBar").style.width=`${(currentIndex/deck.length)*100}%`;
+  $("answerInput").value="";$("answerInput").disabled=false;$("checkBtn").disabled=false;$("dontKnowBtn").disabled=false;$("feedback").textContent="";
+  setTimeout(()=>speakGerman(item.de),180);
+  setTimeout(()=>$("answerInput").focus(),350)
+}
+function closeOverlay(){
+  if(overlayTimer){clearInterval(overlayTimer);overlayTimer=null}
+  overlayCanSkip=false;$("resultOverlay").classList.remove("show");advance()
+}
+function showResult(ok,item){
+  const a=ANIMALS[animal],arr=ok?a.good:a.bad;
+  $("resultAnimal").textContent=a.emoji;
+  $("resultTitle").textContent=arr[Math.floor(Math.random()*arr.length)];
+  $("resultLead").textContent=ok?"Richtig geschrieben:":"Die richtige Schreibweise ist:";
+  $("correctWord").textContent=item.answers.join(" / ");
+  overlayCanSkip=ok;
+  $("resultOverlay").classList.add("show");
+  let r=3;$("countdown").textContent=r;
+  overlayTimer=setInterval(()=>{r--;$("countdown").textContent=Math.max(r,0);if(r<=0)closeOverlay()},1000)
+}
+function requestCheck(){
+  if(locked)return;
+  const raw=$("answerInput").value.trim();
+  if(!raw){
+    $("feedback").textContent="Bitte eine Antwort eingeben.";
+    $("feedback").className="feedback bad";
+    return
+  }
+  confirmPending=true;
+  $("confirmHint").textContent="Sicher? Mit Enter bestätigen.";
+  $("feedback").textContent="";
+}
+
+function confirmCheck(){
+  if(locked||!confirmPending)return;
+  confirmPending=false;
+  $("confirmHint").textContent="";
+  const raw=$("answerInput").value.trim(),item=deck[currentIndex];
+  if(!raw)return;
+
+  attemptCount++;
+  const ok=accepted(item,raw);
+  $("attemptCount").textContent=attemptCount;
+
+  if(ok){
+    locked=true;
+    const points=hadWrongAttempt?1:2;
+    correctCount++;
+    addScore(points);
+    $("correctCount").textContent=correctCount;
+    $("answerInput").classList.remove("answerInputWrong");
+    $("answerInput").classList.add("answerInputRight");
+    $("feedback").textContent=points===2?"Richtig! 2 Punkte.":"Richtig korrigiert! 1 Punkt.";
+    $("feedback").className="feedback good";
+    $("answerInput").disabled=true;
+    $("checkBtn").disabled=true;
+    $("dontKnowBtn").disabled=true;
+    setTimeout(()=>showResult(true,item),450);
+  }else{
+    hadWrongAttempt=true;
+    $("answerInput").classList.remove("answerInputRight");
+    $("answerInput").classList.add("answerInputWrong");
+    $("feedback").textContent="Noch nicht richtig. Bitte korrigieren.";
+    $("feedback").className="feedback bad";
+    $("answerInput").focus();
+    $("answerInput").select();
+  }
+}
+
+function dontKnow(){
+  if(locked)return;
+  const item=deck[currentIndex];
+  locked=true;
+  confirmPending=false;
+  $("confirmHint").textContent="";
+  $("answerInput").disabled=true;
+  $("checkBtn").disabled=true;
+  $("dontKnowBtn").disabled=true;
+  attemptCount++;
+  $("attemptCount").textContent=attemptCount;
+  $("feedback").textContent="0 Punkte.";
+  $("feedback").className="feedback bad";
+  showResult(false,item);
+}
+
+function advance(){currentIndex++;if(currentIndex>=deck.length)finish(false);else renderTask()}
+function finish(early){
+  if(overlayTimer){clearInterval(overlayTimer);overlayTimer=null}
+  $("resultOverlay").classList.remove("show");
+  $("finalAttempts").textContent=attemptCount;$("finalCorrect").textContent=correctCount;
+  $("endText").textContent=early
+    ?`${ANIMALS[animal].emoji} ${player}, du hast das Spiel beendet. Deine bereits erzielten Punkte bleiben gespeichert.`
+    :`${ANIMALS[animal].emoji} ${player}, du hast Unit ${selectedUnit} abgeschlossen.`;
+  renderBoard();show("endScreen");
+}
+function renderBoard(){
+  const rows=sortedScores().slice(0,10);
+  const html=rows.map((r,i)=>{
+    const k=keyName(r.name);
+    return `<tr data-player-key="${escapeHtml(k)}" class="${selectedPlayerKey===k?"selected":""}"><td>${["🥇","🥈","🥉"][i]||(i+1)+"."}</td><td><div class="playerCell"><span class="smallAnimal">${ANIMALS[r.animal]?.emoji||"🐾"}</span>${escapeHtml(r.name)}</div></td><td>${Number(r.score)||0}</td></tr>`;
+  }).join("");
+  $("startLeaderboard").innerHTML=html;
+  $("endLeaderboard").innerHTML=html;
+  for(const id of ["startLeaderboard","endLeaderboard"]){
+    $(id).querySelectorAll("tr[data-player-key]").forEach(tr=>tr.addEventListener("click",()=>selectLeaderboardPlayer(tr.dataset.playerKey)));
+  }
+  $("continueStartBtn").disabled=!selectedPlayerKey;
+  $("continueEndBtn").disabled=!selectedPlayerKey;
+}
+function selectLeaderboardPlayer(k){
+  selectedPlayerKey=k;
+  renderBoard();
+}
+function continueWithSelectedPlayer(fromEnd=false){
+  if(!selectedPlayerKey)return;
+  const r=loadScores()[selectedPlayerKey];
+  if(!r)return;
+  player=r.name;
+  $("nameInput").value=r.name;
+  const animalInput=document.querySelector(`input[name="animal"][value="${r.animal}"]`);
+  if(animalInput) animalInput.checked=true;
+  if(fromEnd){
+    show("startScreen");
+    $("unitWords").value=loadUnit(selectedUnit);
+    renderUnits();
+  }
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
+function resetLeaderboard(){
+  const code=prompt("Admin-Code eingeben:");
+  if(code===null)return;
+  if(code.trim()!=="4321"){alert("Falscher Code.");return}
+  if(!confirm("Wirklich alle Spieler und Punktestände löschen?\nTipp: Vorher über „Bestenliste als Text“ sichern."))return;
+  saveScores({});
+  selectedPlayerKey=null;
+  renderBoard();alert("Bestenliste wurde zurückgesetzt.")
+}
+function restartSame(){
+  const words=parseUnit(loadUnit(selectedUnit));
+  if(!words.length){show("startScreen");return}
+  deck=mode==="random"?shuffle(words):[...words];
+  currentIndex=0;correctCount=0;attemptCount=0;
+  show("gameScreen");renderTask()
+}
+
+$("saveUnitBtn").addEventListener("click",()=>{
+  saveUnit(selectedUnit,$("unitWords").value);
+  const n=parseUnit($("unitWords").value).length;
+  alert("Unit "+selectedUnit+" wurde gespeichert ("+n+" gültige Vokabeln).")
+});
+$("startBtn").addEventListener("click",startGame);
+$("checkBtn").addEventListener("click",requestCheck);
+$("dontKnowBtn").addEventListener("click",dontKnow);
+$("dontKnowBtn").addEventListener("keydown",e=>{e.preventDefault();e.stopPropagation()});
+$("answerInput").addEventListener("input",()=>{if(confirmPending){confirmPending=false;$("confirmHint").textContent=""}});
+$("answerInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.stopPropagation();if(confirmPending)confirmCheck();else requestCheck()}});
+$("speakBtn").addEventListener("click",()=>deck[currentIndex]&&speakGerman(deck[currentIndex].de));
+$("endGameBtn").addEventListener("click",()=>finish(true));
+$("againBtn").addEventListener("click",restartSame);
+$("backBtn").addEventListener("click",()=>{show("startScreen");$("unitWords").value=loadUnit(selectedUnit);renderUnits();renderBoard()});
+$("resetBoardBtn").addEventListener("click",resetLeaderboard);
+$("continueStartBtn").addEventListener("click",()=>continueWithSelectedPlayer(false));
+$("continueEndBtn").addEventListener("click",()=>continueWithSelectedPlayer(true));
+$("exportLeaderboardBtn").addEventListener("click",openBoardDialog);
+$("exportLeaderboardBtn2").addEventListener("click",openBoardDialog);
+$("boardCopyBtn").addEventListener("click",copyBoardText);
+$("boardApplyBtn").addEventListener("click",applyBoardText);
+$("boardCloseBtn").addEventListener("click",closeBoardDialog);
+$("boardOverlay").addEventListener("click",e=>{if(e.target===$("boardOverlay"))closeBoardDialog()});
+window.addEventListener("error",e=>{$("storageStatus").textContent="⚠ Fehler: "+e.message;$("storageStatus").style.color="var(--red)"});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&$("boardOverlay").classList.contains("show")){closeBoardDialog();return}
+  if(e.key==="Enter"&&$("resultOverlay").classList.contains("show")&&overlayCanSkip){
+    e.preventDefault();closeOverlay()
+  }
+});
+if("speechSynthesis" in window){chooseGermanVoice();speechSynthesis.addEventListener("voiceschanged",chooseGermanVoice)}
+try{localStorage.setItem("__t","1");localStorage.removeItem("__t")}
+catch{$("storageStatus").textContent="⚠ Browser-Speicher nicht verfügbar – Punkte gehen beim Schließen verloren";$("storageStatus").style.color="var(--red)"}
+$("unitWords").value=loadUnit(1);
+renderUnits();
+renderBoard();
+})();
+</script>
+</body>
+</html>
